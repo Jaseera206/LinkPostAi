@@ -1,9 +1,35 @@
-import Link from 'next/link';
+
+'use client';
+
 import { Bot, Linkedin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { useToast } from '@/hooks/use-toast';
 
 export default function LoginPage() {
+  const { toast } = useToast();
+
+  const handleLogin = () => {
+    const linkedinClientId = process.env.NEXT_PUBLIC_LINKEDIN_CLIENT_ID;
+    const redirectUri = process.env.NEXT_PUBLIC_LINKEDIN_REDIRECT_URI;
+    const scope = 'r_liteprofile r_emailaddress w_member_social';
+    
+    if (!linkedinClientId || !redirectUri) {
+      console.error("LinkedIn client ID or redirect URI is not defined in environment variables.");
+      toast({
+        variant: "destructive",
+        title: "Configuration Error",
+        description: "The application is not configured for LinkedIn login. Please contact support.",
+      });
+      return;
+    }
+
+    const linkedinAuthUrl = `https://www.linkedin.com/oauth/v2/authorization?response_type=code&client_id=${linkedinClientId}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=${encodeURIComponent(scope)}`;
+    
+    window.location.href = linkedinAuthUrl;
+  };
+
+
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
       <div className="flex flex-col items-center justify-center space-y-4 text-center">
@@ -24,12 +50,10 @@ export default function LoginPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Link href="/dashboard" className="w-full">
-            <Button className="w-full" size="lg">
+            <Button className="w-full" size="lg" onClick={handleLogin}>
               <Linkedin className="mr-2 h-5 w-5" />
               Login with LinkedIn
             </Button>
-          </Link>
         </CardContent>
       </Card>
        <footer className="mt-8 text-center text-sm text-muted-foreground">

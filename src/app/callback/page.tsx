@@ -23,7 +23,8 @@ const CallbackPage = () => {
       const auth = getAuth(firebaseApp);
 
       try {
-        const res = await fetch('/api/exchange-token', {
+        const res = await fetch('https://us-central1-linkedintest-b8715.cloudfunctions.net/exchangeToken', {
+
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ code }),
