@@ -1,10 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Bot, Building, Loader2, Send, Sparkles, User, FileText, Copy } from 'lucide-react';
+import { Bot, Building, Loader2, Send, Sparkles, User, FileText, Copy, UploadCloud, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -31,11 +31,34 @@ export function GeneratorCard({ onPostCreate }: GeneratorCardProps) {
   const [generatedPost, setGeneratedPost] = useState<GenerateLinkedInPostOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [destination, setDestination] = useState<PostDestination>('Personal Profile');
+  const [mediaFile, setMediaFile] = useState<File | null>(null);
+  const [mediaPreview, setMediaPreview] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: { topic: '' },
   });
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      setMediaFile(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setMediaPreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const clearMedia = () => {
+    setMediaFile(null);
+    setMediaPreview(null);
+    if(fileInputRef.current) {
+        fileInputRef.current.value = '';
+    }
+  }
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     setIsLoading(true);
@@ -58,17 +81,22 @@ export function GeneratorCard({ onPostCreate }: GeneratorCardProps) {
       setIsLoading(false);
     }
   };
-
-  const handlePublish = () => {
-    if (!generatedPost) return;
-    onPostCreate({
+  
+  const createPostObject = () => {
+    if (!generatedPost) return null;
+    return {
       content: generatedPost.postContent,
       hashtags: generatedPost.hashtags,
-      status: 'Published',
       destination,
-    });
-    setGeneratedPost(null);
-    form.reset();
+      media_url: mediaPreview ?? undefined
+    };
+  }
+
+  const handlePublish = () => {
+    const newPost = createPostObject();
+    if (!newPost) return;
+    onPostCreate({ ...newPost, status: 'Published' });
+    resetForm();
     toast({
       title: 'Success!',
       description: 'Your post has been "published" and added to history.',
@@ -77,20 +105,21 @@ export function GeneratorCard({ onPostCreate }: GeneratorCardProps) {
   };
 
   const handleSaveDraft = () => {
-    if (!generatedPost) return;
-    onPostCreate({
-      content: generatedPost.postContent,
-      hashtags: generatedPost.hashtags,
-      status: 'Draft',
-      destination,
-    });
-    setGeneratedPost(null);
-    form.reset();
+    const newPost = createPostObject();
+    if (!newPost) return;
+    onPostCreate({ ...newPost, status: 'Draft' });
+    resetForm();
      toast({
       title: 'Draft Saved',
       description: 'Your post has been saved as a draft.',
     });
   };
+
+  const resetForm = () => {
+    setGeneratedPost(null);
+    form.reset();
+    clearMedia();
+  }
   
   const handleCopy = (text: string) => {
     if(navigator.clipboard) {
@@ -161,12 +190,39 @@ export function GeneratorCard({ onPostCreate }: GeneratorCardProps) {
                     <div className="whitespace-pre-wrap text-sm mb-2 flex-grow">
                       {generatedPost.postContent}
                     </div>
+                    {mediaPreview && (
+                        <div className="relative my-2">
+                            {mediaFile?.type.startsWith('image/') ? (
+                                <img src={mediaPreview} alt="Preview" className="rounded-lg max-h-48 w-auto" />
+                            ) : (
+                                <video src={mediaPreview} controls className="rounded-lg max-h-48 w-auto" />
+                            )}
+                            <Button variant="destructive" size="icon" className="absolute top-2 right-2 h-6 w-6" onClick={clearMedia}>
+                                <X className="h-4 w-4"/>
+                            </Button>
+                        </div>
+                    )}
                     <p className="text-sm text-blue-600 dark:text-blue-400">{generatedPost.hashtags}</p>
                     <Button variant="ghost" size="icon" className="absolute top-2 right-2 h-7 w-7" onClick={() => handleCopy(`${generatedPost.postContent}\n\n${generatedPost.hashtags}`)}>
                       <Copy className="h-4 w-4" />
                     </Button>
                 </div>
               <div className="space-y-4">
+                <div>
+                  <input
+                    type="file"
+                    accept="image/*,video/*"
+                    onChange={handleFileChange}
+                    className="hidden"
+                    ref={fileInputRef}
+                  />
+                  {!mediaPreview &&
+                    <Button variant="outline" className="w-full" onClick={() => fileInputRef.current?.click()}>
+                        <UploadCloud className="mr-2 h-4 w-4" />
+                        Upload Image/Video
+                    </Button>
+                  }
+                </div>
                 <div>
                   <Label>Publish to</Label>
                   <RadioGroup

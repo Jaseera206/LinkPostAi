@@ -43,10 +43,10 @@ const generateLinkedInPostPrompt = ai.definePrompt({
   output: {schema: GenerateLinkedInPostOutputSchema},
   prompt: `You are a social media expert specializing in creating engaging LinkedIn posts.
 
-  Generate a professional LinkedIn post about the following topic or industry:
+  Generate a professional and brief LinkedIn post about the following topic or industry:
   {{topic}}
 
-  The post should be formal, informative, and engaging to a professional audience.
+  The post should be formal, informative, concise, and engaging to a professional audience.
 
   {{#if includeHashtags}}
   In addition to the post, generate a list of relevant LinkedIn-optimized hashtags to increase visibility.

@@ -4,6 +4,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import type { Post } from "@/types";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
+import { Paperclip } from "lucide-react";
 
 interface HistoryCardProps {
   posts: Post[];
@@ -23,6 +24,7 @@ export function HistoryCard({ posts }: HistoryCardProps) {
               <TableHead>Status</TableHead>
               <TableHead>Destination</TableHead>
               <TableHead className="w-[50%]">Content</TableHead>
+              <TableHead>Media</TableHead>
               <TableHead className="text-right">Date</TableHead>
             </TableRow>
           </TableHeader>
@@ -45,11 +47,14 @@ export function HistoryCard({ posts }: HistoryCardProps) {
                 <TableCell>
                     <p className="truncate font-medium">{post.content}</p>
                 </TableCell>
+                <TableCell>
+                  {post.media_url && <Paperclip className="h-4 w-4" />}
+                </TableCell>
                 <TableCell className="text-right">{format(post.timestamp, "MMM d, yyyy")}</TableCell>
               </TableRow>
             )) : (
                 <TableRow>
-                    <TableCell colSpan={4} className="text-center text-muted-foreground py-8">
+                    <TableCell colSpan={5} className="text-center text-muted-foreground py-8">
                         No posts yet. Generate one to get started!
                     </TableCell>
                 </TableRow>
