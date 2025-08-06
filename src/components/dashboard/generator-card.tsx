@@ -161,6 +161,21 @@ export function GeneratorCard({ onPostCreate }: GeneratorCardProps) {
                 </FormItem>
               )}
             />
+            <div>
+              <input
+                type="file"
+                accept="image/*,video/*"
+                onChange={handleFileChange}
+                className="hidden"
+                ref={fileInputRef}
+              />
+              {!mediaPreview &&
+                <Button variant="outline" className="w-full" onClick={() => fileInputRef.current?.click()} type="button">
+                    <UploadCloud className="mr-2 h-4 w-4" />
+                    Upload Image/Video
+                </Button>
+              }
+            </div>
             <Button type="submit" disabled={isLoading} className="w-full">
               {isLoading ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -208,21 +223,7 @@ export function GeneratorCard({ onPostCreate }: GeneratorCardProps) {
                     </Button>
                 </div>
               <div className="space-y-4">
-                <div>
-                  <input
-                    type="file"
-                    accept="image/*,video/*"
-                    onChange={handleFileChange}
-                    className="hidden"
-                    ref={fileInputRef}
-                  />
-                  {!mediaPreview &&
-                    <Button variant="outline" className="w-full" onClick={() => fileInputRef.current?.click()}>
-                        <UploadCloud className="mr-2 h-4 w-4" />
-                        Upload Image/Video
-                    </Button>
-                  }
-                </div>
+                
                 <div>
                   <Label>Publish to</Label>
                   <RadioGroup
