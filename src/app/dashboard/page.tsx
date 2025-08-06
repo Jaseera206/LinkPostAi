@@ -38,14 +38,14 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="grid auto-rows-max items-start gap-4 md:gap-8 lg:grid-cols-3">
-        <div className="col-span-1 lg:col-span-2">
+    <div className="grid grid-cols-1 auto-rows-max items-start gap-4 md:gap-8 lg:grid-cols-3">
+        <div className="grid auto-rows-max gap-4 lg:col-span-2">
             <GeneratorCard onPostCreate={handleCreatePost} />
         </div>
-        <div className="col-span-1">
+        <div className="grid auto-rows-max gap-4">
             <CredentialCard />
         </div>
-        <div className="col-span-1 lg:col-span-3">
+        <div className="lg:col-span-3">
             <HistoryCard posts={posts} />
         </div>
     </div>
