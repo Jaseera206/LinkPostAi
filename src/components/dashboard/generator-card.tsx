@@ -168,7 +168,7 @@ export function GeneratorCard({ onPostCreate }: GeneratorCardProps) {
                 </div>
               <div className="space-y-4">
                 <div>
-                  <FormLabel>Publish to</FormLabel>
+                  <Label>Publish to</Label>
                   <RadioGroup
                     value={destination}
                     onValueChange={(value: PostDestination) => setDestination(value)}

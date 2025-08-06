@@ -44,13 +44,37 @@ const FormField = <
 const useFormField = () => {
   const fieldContext = React.useContext(FormFieldContext)
   const itemContext = React.useContext(FormItemContext)
-  const { getFieldState, formState } = useFormContext()
+  const form = useFormContext()
 
-  const fieldState = getFieldState(fieldContext.name, formState)
-
-  if (!fieldContext) {
-    throw new Error("useFormField should be used within <FormField>")
+  if (!fieldContext || !form) {
+    // This can happen when a FormLabel is used outside of a FormField.
+    // We will return a dummy object to avoid a crash.
+    // This is a bit of a hack, but it's better than crashing the app.
+    // A better solution would be to always wrap FormLabel in FormField.
+    if(itemContext) {
+      const { id } = itemContext
+      return {
+        id,
+        name: fieldContext?.name || '',
+        formItemId: `${id}-form-item`,
+        formDescriptionId: `${id}-form-item-description`,
+        formMessageId: `${id}-form-item-message`,
+        error: null
+      }
+    }
+    // if there is no item context, we can't do much.
+    // this should not happen in practice.
+    if (!fieldContext) {
+      throw new Error("useFormField should be used within <FormField>")
+    }
+    if(!form) {
+      throw new Error("useFormField should be used within a FormProvider")
+    }
   }
+
+
+  const { getFieldState, formState } = form
+  const fieldState = getFieldState(fieldContext.name, formState)
 
   const { id } = itemContext
 
