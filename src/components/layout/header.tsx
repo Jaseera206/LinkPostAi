@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Bot, LogOut, User } from 'lucide-react';
+import { Bot, LogOut, User, History } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,6 +24,9 @@ export default function Header() {
           LinkPostAI
         </Link>
         <div className="flex w-full items-center gap-4 md:ml-auto md:gap-2 lg:gap-4">
+            <Link href="/dashboard/history" className='text-muted-foreground transition-colors hover:text-foreground'>
+                History
+            </Link>
             <div className="ml-auto">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>

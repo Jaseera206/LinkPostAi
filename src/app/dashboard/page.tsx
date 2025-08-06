@@ -45,9 +45,6 @@ export default function DashboardPage() {
         <div className="grid auto-rows-max gap-4">
             <CredentialCard />
         </div>
-        <div className="lg:col-span-3">
-            <HistoryCard posts={posts} />
-        </div>
     </div>
   );
 }
