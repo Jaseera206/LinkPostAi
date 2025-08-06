@@ -4,17 +4,7 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { getAuth, signInWithCustomToken } from 'firebase/auth';
 import { Loader2 } from 'lucide-react';
-
-// A mock function to simulate firebase initialization
-// In a real app, this would be in a separate config file
-const initializeFirebase = () => {
-  try {
-    return getAuth();
-  } catch (e) {
-    console.error("Firebase not initialized. This is a mock setup.");
-    return null;
-  }
-}
+import { firebaseApp } from '@/lib/firebase'; // We'll create this file
 
 const CallbackPage = () => {
   const router = useRouter();
@@ -26,41 +16,33 @@ const CallbackPage = () => {
 
       if (!code) {
         console.error('No authorization code found in URL.');
-        // Optionally, redirect to an error page or show a message
-        router.push('/?error=auth_failed');
+        router.push('/?error=auth_failed_no_code');
         return;
       }
       
-      const auth = initializeFirebase();
-      if (!auth) {
-        // In a real app, you would handle this more gracefully
-        alert("Firebase is not configured. Cannot log in.");
-        router.push('/');
-        return;
-      }
+      const auth = getAuth(firebaseApp);
 
       try {
-        // In a real application, you would call your backend to exchange the code.
-        // This is a placeholder for that logic.
-        // const res = await fetch('/api/exchange-token', {
-        //   method: 'POST',
-        //   headers: { 'Content-Type': 'application/json' },
-        //   body: JSON.stringify({ code }),
-        // });
-        // const { firebaseToken } = await res.json();
-        // await signInWithCustomToken(auth, firebaseToken);
+        const res = await fetch('/api/exchange-token', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code }),
+        });
 
-        // For now, we will just simulate a successful login and redirect.
-        console.log("Simulating successful login for code:", code);
+        if (!res.ok) {
+            const errorData = await res.json();
+            throw new Error(errorData.error || 'Token exchange failed');
+        }
+
+        const { firebaseToken } = await res.json();
         
-        // Simulate network delay
-        await new Promise(resolve => setTimeout(resolve, 1500));
+        await signInWithCustomToken(auth, firebaseToken);
 
         router.push('/dashboard');
 
       } catch (error) {
         console.error('Authentication failed:', error);
-        router.push('/?error=auth_failed');
+        router.push(`/?error=auth_failed_${error instanceof Error ? error.message : 'unknown'}`);
       }
     };
 
