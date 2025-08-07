@@ -1,4 +1,3 @@
-
 'use client';
 
 import { Bot, Linkedin } from 'lucide-react';
@@ -12,8 +11,14 @@ export default function LoginPage() {
   const handleLogin = () => {
     const linkedinClientId = process.env.NEXT_PUBLIC_LINKEDIN_CLIENT_ID;
     const redirectUri = process.env.NEXT_PUBLIC_LINKEDIN_REDIRECT_URI;
-    const scope = 'r_liteprofile r_emailaddress w_member_social';
-    
+
+     // ✅ Insert this RIGHT BELOW the two const lines
+  console.log("Client ID:", linkedinClientId);
+  console.log("Redirect URI:", redirectUri);
+
+    // ✅ Use OpenID Connect scopes (recommended by LinkedIn)
+    const scope = 'openid profile email w_member_social';
+
     if (!linkedinClientId || !redirectUri) {
       console.error("LinkedIn client ID or redirect URI is not defined in environment variables.");
       toast({
@@ -25,10 +30,10 @@ export default function LoginPage() {
     }
 
     const linkedinAuthUrl = `https://www.linkedin.com/oauth/v2/authorization?response_type=code&client_id=${linkedinClientId}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=${encodeURIComponent(scope)}`;
-    
+
+    // 🔁 Redirect to LinkedIn for authentication
     window.location.href = linkedinAuthUrl;
   };
-
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
@@ -50,13 +55,14 @@ export default function LoginPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-            <Button className="w-full" size="lg" onClick={handleLogin}>
-              <Linkedin className="mr-2 h-5 w-5" />
-              Login with LinkedIn
-            </Button>
+          <Button className="w-full" size="lg" onClick={handleLogin}>
+            <Linkedin className="mr-2 h-5 w-5" />
+            Login with LinkedIn
+          </Button>
         </CardContent>
       </Card>
-       <footer className="mt-8 text-center text-sm text-muted-foreground">
+
+      <footer className="mt-8 text-center text-sm text-muted-foreground">
         © {new Date().getFullYear()} LinkPostAI. All rights reserved.
       </footer>
     </main>

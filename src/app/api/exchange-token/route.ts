@@ -1,11 +1,8 @@
-
 import { NextRequest, NextResponse } from 'next/server';
 import admin from 'firebase-admin';
 import axios from 'axios';
 
 // Initialize Firebase Admin SDK
-// Make sure to set the GOOGLE_APPLICATION_CREDENTIALS environment variable
-// or initialize with a service account object.
 if (!admin.apps.length) {
   try {
     admin.initializeApp({
@@ -32,12 +29,12 @@ export async function POST(req: NextRequest) {
   const redirectUri = process.env.NEXT_PUBLIC_LINKEDIN_REDIRECT_URI;
 
   if (!linkedinClientId || !linkedinClientSecret || !redirectUri) {
-      console.error("LinkedIn credentials or redirect URI are not configured in environment variables.");
-      return NextResponse.json({ error: 'Server configuration error.' }, { status: 500 });
+    console.error('LinkedIn credentials or redirect URI are not configured in environment variables.');
+    return NextResponse.json({ error: 'Server configuration error.' }, { status: 500 });
   }
-  
+
   try {
-    // Exchange LinkedIn code for access token
+    // Step 1: Exchange code for access token
     const tokenRes = await axios.post("https://www.linkedin.com/oauth/v2/accessToken", null, {
       params: {
         grant_type: "authorization_code",
@@ -46,32 +43,34 @@ export async function POST(req: NextRequest) {
         client_id: linkedinClientId,
         client_secret: linkedinClientSecret,
       },
-       headers: {
-        'Content-Type': 'application/x-www-form-urlencoded'
-      }
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
     });
 
     const accessToken = tokenRes.data.access_token;
 
-    // Get LinkedIn user info
-    const profileRes = await axios.get("https://api.linkedin.com/v2/me", {
+    // Step 2: Get user info via OpenID Connect
+    const profileRes = await axios.get("https://api.linkedin.com/v2/userinfo", {
       headers: {
         Authorization: `Bearer ${accessToken}`,
       },
     });
 
-    const linkedinId = profileRes.data.id;
-    const firebaseUID = `linkedin:${linkedinId}`;
+    const { sub, email, name } = profileRes.data;
+    const firebaseUID = `linkedin:${sub}`;
 
-    // Optional: Save token to Firestore
+    // Step 3: Optional - Store in Firestore
     await admin.firestore().collection("linkedin_tokens").doc(firebaseUID).set({
-      access_token: accessToken,
+      accessToken,
+      email,
+      name,
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
     });
 
-    // Create Firebase custom token
+    // Step 4: Generate Firebase custom token
     const firebaseToken = await admin.auth().createCustomToken(firebaseUID);
-    
+
     return NextResponse.json({ firebaseToken });
 
   } catch (error: any) {
@@ -79,3 +78,4 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Authentication failed' }, { status: 500 });
   }
 }
+
